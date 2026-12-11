@@ -1,110 +1,1656 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-        integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous" />
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-        integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
-        crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-        integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV"
-        crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/ac42c3b1f7.js" crossorigin="anonymous"></script>
-    <title>WriteCode</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Shift Report Studio — Akash Dubey</title>
+
+  <!-- 1. Local Offline-First SheetJS Loader (Bypasses Office Firewalls) -->
+  <script src="./xlsx.bundle.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="./xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  <!-- 2. Automatic Multi-CDN Fallback with Full Border/Font/Print Style Support -->
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+
+  <style>
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: rgba(255, 255, 255, 0.92);
+      --ios-glass: rgba(255, 255, 255, 0.80);
+      --ios-border: rgba(60, 60, 67, 0.12);
+      --ios-text: #1C1C1E;
+      --ios-secondary: #6E6E73;
+      --ios-tertiary: #8E8E93;
+      --ios-blue: #007AFF;
+      --ios-green: #34C759;
+      --ios-green-dark: #248A3D;
+      --ios-red: #FF3B30;
+      --ios-orange: #FF9500;
+      --ios-indigo: #5856D6;
+      --ios-teal: #30B0C7;
+      --ios-pink: #FF2D55;
+      --ios-shadow: 0 8px 26px rgba(0, 0, 0, 0.045), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --ios-shadow-hover: 0 12px 30px rgba(0, 122, 255, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
+      --radius-xl: 22px;
+      --radius-lg: 15px;
+      --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-ios);
+      background: radial-gradient(circle at 10% 8%, #E5F0FF 0%, transparent 40%),
+                  radial-gradient(circle at 90% 18%, #F2EBFF 0%, transparent 38%),
+                  var(--ios-bg);
+      color: var(--ios-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky iOS Frosted Header */
+    .ios-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--ios-glass);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid var(--ios-border);
+    }
+
+    .nav-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0A84FF, #0055D4);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .owner-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 122, 255, 0.11);
+      color: var(--ios-blue);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ios-secondary);
+      margin-top: 2px;
+    }
+
+    .shift-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(118, 118, 128, 0.12);
+      padding: 4px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+
+    .jump-pill {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ios-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    .jump-pill:hover {
+      background: #FFFFFF;
+      color: var(--ios-text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(142, 142, 147, 0.12);
+      color: var(--ios-secondary);
+    }
+
+    .status-pill.has-ready {
+      background: rgba(52, 199, 89, 0.15);
+      color: var(--ios-green-dark);
+    }
+
+    .ios-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12.5px;
+      border-radius: 999px;
+      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .ios-btn:active { transform: scale(0.96); }
+    .btn-secondary { background: rgba(142, 142, 147, 0.14); color: var(--ios-text); }
+    .btn-secondary:hover { background: rgba(142, 142, 147, 0.22); }
+    .btn-green { background: var(--ios-green); color: #FFFFFF; box-shadow: 0 4px 12px rgba(52, 199, 89, 0.28); }
+    .btn-green:hover { background: #2DB84D; }
+
+    .hidden { display: none !important; }
+
+    /* Main Container */
+    .main-wrapper {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .engine-banner {
+      background: #FFF4E5;
+      border: 1px solid #FFD599;
+      color: #8A4B00;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Shift Section Block */
+    .shift-section {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03);
+      scroll-margin-top: 84px;
+    }
+
+    .shift-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--ios-border);
+    }
+
+    .shift-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shift-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .shift-morning .shift-icon-box { background: rgba(255, 149, 0, 0.14); color: #C96E00; }
+    .shift-evening .shift-icon-box { background: rgba(0, 122, 255, 0.13); color: #005EC4; }
+    .shift-night .shift-icon-box { background: rgba(88, 86, 214, 0.14); color: #4341B8; }
+    .shift-second .shift-icon-box { background: rgba(255, 45, 85, 0.14); color: #C41C3B; }
+    .shift-special .shift-icon-box { background: rgba(48, 176, 199, 0.15); color: #197B8D; }
+
+    .shift-name {
+      font-size: 18.5px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--ios-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .time-window-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.1px;
+    }
+
+    .shift-morning .time-window-badge { background: #FFF2DC; color: #B25E00; border: 1px solid #FFD89B; }
+    .shift-evening .time-window-badge { background: #E5F1FF; color: #005EC4; border: 1px solid #B3D7FF; }
+    .shift-night .time-window-badge { background: #ECEBFF; color: #4341B8; border: 1px solid #C9C7FF; }
+    .shift-second .time-window-badge { background: #FFE6EC; color: #B81837; border: 1px solid #FFB8C8; }
+    .shift-special .time-window-badge { background: #E2F7FB; color: #146A7A; border: 1px solid #A8E4F0; }
+
+    .shift-desc {
+      font-size: 12.5px;
+      color: var(--ios-secondary);
+      margin-top: 3px;
+    }
+
+    .shift-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cards-grid.two-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1120px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .cards-grid, .cards-grid.two-cols { grid-template-columns: 1fr; }
+    }
+
+    .ios-card {
+      background: var(--ios-card);
+      border: 1px solid rgba(60, 60, 67, 0.10);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--ios-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 235px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ios-card.waiting { cursor: pointer; }
+    .ios-card.waiting:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ios-shadow-hover);
+      border-color: rgba(0, 122, 255, 0.35);
+    }
+
+    .ios-card.drop-active {
+      transform: scale(1.02);
+      border: 2px solid var(--ios-blue) !important;
+      background: rgba(0, 122, 255, 0.06) !important;
+    }
+
+    .ios-card.ready {
+      border: 1.5px solid rgba(52, 199, 89, 0.6);
+      background: #FFFFFF;
+    }
+
+    .ios-card.error {
+      border: 1.5px solid rgba(255, 59, 48, 0.6);
+      background: #FFFFFF;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .slot-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--ios-text);
+    }
+
+    .card-subtitle {
+      font-size: 11.5px;
+      color: var(--ios-secondary);
+      margin-top: 3px;
+    }
+
+    .ios-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-waiting { background: rgba(142, 142, 147, 0.12); color: var(--ios-secondary); }
+    .badge-ready { background: rgba(52, 199, 89, 0.15); color: var(--ios-green-dark); }
+    .badge-error { background: rgba(255, 59, 48, 0.14); color: var(--ios-red); }
+
+    .drop-inner {
+      margin: 13px 0;
+      padding: 15px 10px;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed rgba(0, 122, 255, 0.26);
+      background: rgba(0, 122, 255, 0.025);
+      text-align: center;
+    }
+
+    .ios-card.waiting:hover .drop-inner {
+      background: rgba(0, 122, 255, 0.06);
+      border-color: rgba(0, 122, 255, 0.5);
+    }
+
+    .upload-circle {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--ios-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+      box-shadow: 0 3px 8px rgba(0, 122, 255, 0.13);
+    }
+
+    .drop-main-text { font-size: 12.5px; font-weight: 600; color: var(--ios-text); }
+    .drop-hint-text { font-size: 11px; color: var(--ios-tertiary); margin-top: 2px; }
+
+    .file-info-box {
+      margin: 10px 0 9px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #F8F9FB;
+      border: 1px solid rgba(60, 60, 67, 0.08);
+    }
+
+    .file-orig {
+      font-size: 11px;
+      color: var(--ios-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-clean {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ios-green-dark);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 11px;
+    }
+
+    .chip {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: #F2F2F7;
+      color: #3A3A3C;
+    }
+
+    .chip-blue { background: rgba(0, 122, 255, 0.10); color: #005EC4; }
+    .chip-amber { background: rgba(255, 149, 0, 0.12); color: #B25E00; }
+    .chip-red { background: rgba(255, 59, 48, 0.12); color: #C92A21; }
+    .chip-purple { background: rgba(175, 82, 222, 0.12); color: #7D2EA8; }
+
+    .btn-block-blue {
+      width: 100%;
+      padding: 9.5px 12px;
+      border-radius: 12px;
+      background: rgba(0, 122, 255, 0.10);
+      color: var(--ios-blue);
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .ios-card.waiting:hover .btn-block-blue {
+      background: var(--ios-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-block-green {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--ios-green);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(52, 199, 89, 0.25);
+    }
+
+    .btn-block-green:hover { background: #2DB84D; }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--ios-blue);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-link:hover { text-decoration: underline; }
+
+    .error-box {
+      margin: 10px 0;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 59, 48, 0.08);
+      border: 1px solid rgba(255, 59, 48, 0.25);
+      color: #B81D13;
+      font-size: 11px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .btn-block-red {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--ios-red);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .ios-footer {
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 12px;
+      color: var(--ios-tertiary);
+      border-top: 1px solid var(--ios-border);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .ios-footer strong { color: var(--ios-secondary); font-weight: 600; }
+  </style>
 </head>
-
 <body>
-    <div class="container-fluid big-container bg-light">
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <a class="navbar-brand logo-name" href="#">
-                <img src="https://res.cloudinary.com/dww8jdtx6/image/upload/v1730026018/download_kolex2.png" alt="logo"
-                    class="logo-img">
-            </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup"
-                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-                <div class="navbar-nav ml-auto">
-                    <a class="nav-link active" href="#">HOME <span class="sr-only">(current)</span></a>
-                    <a class="nav-link" href="#">PROJECT</a>
-                    <a class="nav-link" href="#">Pricing</a>
-                    <a class="nav-link disabled">Disabled</a>
-                </div>
-            </div>
-        </nav>
-        <div class="HOME-container container-fluid bg-light">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12 col-md-6">
-                        <div class="d-flex flex-column justify-content-center h-100  w-100">
-                            <div class="text-bold d-none d-md-block">
-                                <h1 class="heading-decription">Hello, <samp class="name">I'm Akash.</samp></h1>
-                                <h1 class="heading-decription d-none d-md-block">I'm a Web-Developer...</h1>
-                                <p class="summary">Always finding <samp style="color: #032539;">innovative
-                                        solutions</samp> to problems.</p>
-                                <div class="d-none d-md-block">
-                                    <a href="#" class="socail-icon p-2 m-1"><i class="fa-brands fa-linkedin"></i></a>
-                                    <a href="#" class="socail-icon p-2 m-1"><i class="fa-brands fa-github"></i></a>
-                                    <a href="#" class="socail-icon p-2 m-1"><i class="fa-brands fa-x-twitter"></i></a>
-                                    <a href="#" class="socail-icon p-2 m-1"><i class="fa-brands fa-instagram"></i></a>
-                                    <!-- <a href="#" class="socail-icon p-2 m-1"></a> -->
-                                </div>
-                            </div>
-                            <div class="text-center d-md-none">
-                                <h1 class="heading-decription">Hello, <samp class="name">I'm Akash.</samp></h1>
-                                <h1 class="heading-decription d-none d-md-block">I'm a Web-Developer...</h1>
-                                <p class="summary">Always finding <samp style="color: #032539;">innovative
-                                        solutions</samp> to problems.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <div class="image-container text-center w-100">
-                            <img src="https://res.cloudinary.com/dww8jdtx6/image/upload/v1729957342/AO9G3NCp-removebg-preview_wnd1uz.png"
-                                alt="man-image" class="man-imag ml-auto d-none d-md-block">
-                            <img src="https://res.cloudinary.com/dww8jdtx6/image/upload/v1730088868/3c8d8ec71322590d1073017480de3ad1-removebg-preview_vf5eua.png"
-                                alt="man-imag" class="man-imag d-md-none">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="container-fluid about-container bg-light">
-            <div class="container">
-                <h1 class="text-center mt-3 d-none d-md-block"><samp class="heading-about-me pl-3 pr-3 pt-2 pb-2">ABOUT
-                        ME</samp></h1>
-                <h1 class="text-center mt-3  d-md-none"><samp class="heading-about-me-smal pl-3 pr-3 pt-2 pb-2">ABOUT
-                        ME</samp></h1>
-                <div class="row">
-                    <div class="col-12 col-md-6">
-                        <div class="image-container text-center h-100 w-100">
-                            <img src="https://res.cloudinary.com/dww8jdtx6/image/upload/v1730092815/62d166b28bc77a3494129d0af9b952cc-removebg-preview_r1w8ex.png"
-                                alt="man-imag" class="w-50 d-md-none mt-3">
-                            <img src="https://res.cloudinary.com/dww8jdtx6/image/upload/v1730092816/acfb1052b263da3326adda4ab252b74f-removebg-preview_kl5yof.png"
-                                alt="man-imag" class=" w-50 d-none d-md-block mt-3">
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <div class="d-flex flex-column justify-content-center h-100  w-100">
-                            <div class="text-bold">
-                                <p class="summary" style="color: #032539;">In addition to my technical skills, I am also a creative thinker with a
-                                    keen eye for detail. I believe that a successful website not only looks good but also
-                                    functions seamlessly. I strive to achieve this balance in every project I work on. </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</body>
 
+  <!-- iOS Frosted Glass Top Navbar -->
+  <header class="ios-navbar">
+    <div class="nav-container">
+      <div class="brand-group">
+        <div class="app-icon">AD</div>
+        <div>
+          <div class="brand-title">
+            POS Shift Report Studio
+            <span class="owner-pill">Akash Dubey</span>
+          </div>
+          <div class="brand-sub">MOI NOIDA LS • Copy of Akash Format • Cancel (# Tab + +01488+CM) • Full-Day Cash Refund &amp; RTS</div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Pills -->
+      <nav class="shift-nav-pills">
+        <a href="#section-MORNING" class="jump-pill">☀️ Morning (≤16:00)</a>
+        <a href="#section-EVENING" class="jump-pill">🌆 Evening (16:01–19:00)</a>
+        <a href="#section-NIGHT" class="jump-pill">🌙 Night (19:01–Last)</a>
+        <a href="#section-SECOND_FORMAT" class="jump-pill">🔥 Second Format (16:01–Last)</a>
+        <a href="#section-FULLDAY_REPORTS" class="jump-pill">📋 RTS &amp; Cash Refund (Full Day)</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="globalReadyCounter" class="status-pill">0 Ready</span>
+        <button id="resetAllBtn" class="ios-btn btn-secondary hidden">Reset All</button>
+        <button id="downloadAllGlobalBtn" class="ios-btn btn-green hidden">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download All (<span id="globalDownloadCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-wrapper" id="mainContainer">
+    <div id="engineWarning" class="engine-banner hidden">
+      <strong>Office Network Notice:</strong> Excel engine network se block hai. Offline chalane ke liye <code>xlsx.bundle.js</code> ya <code>xlsx.full.min.js</code> ko isi folder mein rakh dein.
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="ios-footer">
+    Crafted for <strong>Akash Dubey</strong> (MOI NOIDA LS) • Exact Copy of Akash Format • Direct Landscape Print Ready
+  </footer>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof XLSX === 'undefined') {
+        document.getElementById('engineWarning').classList.remove('hidden');
+      }
+    });
+
+    // =========================================================================
+    // 1. ALL 5 SECTIONS (4 Shift Sections + Full Day RTS & Cash Refund Section)
+    // =========================================================================
+    const SHIFTS = [
+      {
+        id: 'MORNING',
+        icon: '☀️',
+        cssClass: 'shift-morning',
+        title: '1. Morning Section',
+        timeLabel: 'Timing: Morning – 16:00 Tak',
+        reportTimeText: 'Up to 4 pm',
+        description: 'Morning se 16:00 (4:00 PM) tak ka data ascending order mein + Print-Ready Akash Format.',
+        fileTag: 'Morning_Upto_16-00',
+        minSeconds: 0,
+        maxSeconds: 16 * 3600 + 59,
+        reports: ['DELETE_ITEM', 'CANCEL', 'SUSPEND', 'STORE_CREDIT']
+      },
+      {
+        id: 'EVENING',
+        icon: '🌆',
+        cssClass: 'shift-evening',
+        title: '2. Evening Section',
+        timeLabel: 'Timing: 16:01 – 19:00 Tak',
+        reportTimeText: 'After 4 pm (16:01 - 19:00)',
+        description: '16:01 se 19:00 (7:00 PM) tak ka data ascending order mein + Print-Ready Akash Format.',
+        fileTag: 'Evening_16-01_to_19-00',
+        minSeconds: 16 * 3600 + 60,
+        maxSeconds: 19 * 3600 + 59,
+        reports: ['DELETE_ITEM', 'CANCEL', 'SUSPEND', 'STORE_CREDIT']
+      },
+      {
+        id: 'NIGHT',
+        icon: '🌙',
+        cssClass: 'shift-night',
+        title: '3. Night Section',
+        timeLabel: 'Timing: 19:01 – Last Tak',
+        reportTimeText: 'After 7 pm (19:01 - Last)',
+        description: '19:01 se raat ke last data tak ascending order mein + Print-Ready Akash Format.',
+        fileTag: 'Night_19-01_to_Last',
+        minSeconds: 19 * 3600 + 60,
+        maxSeconds: 24 * 3600,
+        reports: ['DELETE_ITEM', 'CANCEL', 'SUSPEND', 'STORE_CREDIT']
+      },
+      {
+        id: 'SECOND_FORMAT',
+        icon: '🔥',
+        cssClass: 'shift-second',
+        title: '4. Second Format Section',
+        timeLabel: 'Timing: 16:01 – Last Tak (After 4 pm)',
+        reportTimeText: 'After 4 pm',
+        description: 'Sabhi files ka 16:01 se lekar raat ke last tak ka combined data ascending order mein + Print-Ready Format.',
+        fileTag: 'Second_Format_16-01_to_Last',
+        minSeconds: 16 * 3600 + 60,
+        maxSeconds: 24 * 3600,
+        reports: ['DELETE_ITEM', 'CANCEL', 'SUSPEND', 'STORE_CREDIT']
+      },
+      {
+        id: 'FULLDAY_REPORTS',
+        icon: '📋',
+        cssClass: 'shift-special',
+        title: '5. RTS & Cash Refund Section',
+        timeLabel: 'Full Day (Morning – Last Tak • Once Daily)',
+        reportTimeText: 'Full Day',
+        description: 'RTS aur Cash Refund din mein ek baar banti hain — dono files ka Morning se Last tak ka poora data ascending order mein.',
+        fileTag: 'Full_Day_Report',
+        minSeconds: null, // No time cutoff -> keeps full day Morning to Last
+        maxSeconds: null,
+        reports: ['RTS', 'CASH_REFUND']
+      }
+    ];
+
+    // =========================================================================
+    // 2. REPORT CONFIGS (Exact match with Copy of Report.csv-Akash.xlsx)
+    // =========================================================================
+    const REPORT_MAP = {
+      DELETE_ITEM: {
+        id: 'DELETE_ITEM',
+        title: 'Delete Item File',
+        subtitle: 'DELETED_ITEM.CSV → Deleted Report',
+        dotColor: '#AF52DE',
+        sheetName: 'Deleted Report',
+        removeCols: ['B', 'C', 'D', 'E', 'G', 'H', 'M', 'P', 'Q', 'T', 'U', 'W'],
+        requiredHeaders: ['DELET_TIME', 'DELD_QTY'],
+        timeHeader: 'DELET_TIME',
+        filterRetrived: false,
+        extraTrailingCols: ['Remark', 'Conc Sign'],
+        sumCols: [],
+        totalLabelCol: null,
+        signatures: [
+          { col: 0, text: 'Auditor sign' },
+          { col: 3, text: 'inv sign' },
+          { col: 6, text: 'c c sign' },
+          { col: 9, text: 'sm sign' }
+        ]
+      },
+      CANCEL: {
+        id: 'CANCEL',
+        title: 'Cancel File',
+        subtitle: 'Sheet 1: All Cancel • Sheet 2: "#" Only + +01488+CM',
+        dotColor: '#FF9500',
+        sheetName: 'CANCLLED TRANSACTION',
+        removeCols: ['A', 'B', 'E', 'F', 'N', 'O', 'P'],
+        requiredHeaders: ['CAN_TIME1', 'CAN_TIME'],
+        timeHeader: 'CAN_TIME1',
+        renameHeaders: { 'CAN_TIME1': 'CAN_TIME' },
+        filterRetrived: false,
+        extraTrailingCols: ['Remark', 'CONC. SIGN.'],
+        sumCols: ['QUANTITY', 'GROSS'],
+        totalLabelCol: 'CONC_NAME',
+        totalLabelText: 'Total',
+        hasHashDuplicateSheet: true, // Creates 2nd tab with only '#' rows + skip 1 col after CONC. SIGN. + '+01488+CM_NUM'
+        signatures: [
+          { col: 0, text: 'Auditor sign' },
+          { col: 3, text: 'inv sign' },
+          { col: 6, text: 'c c sign' },
+          { col: 9, text: 'sm sign' }
+        ]
+      },
+      SUSPEND: {
+        id: 'SUSPEND',
+        title: 'Suspend File',
+        subtitle: 'SUSPENDED_TRANSACTIONS.CSV',
+        dotColor: '#FF3B30',
+        sheetName: 'Suspended Report',
+        removeCols: ['A', 'B', 'E', 'F', 'M', 'O', 'P', 'Q'],
+        requiredHeaders: ['SUSP_TIME'],
+        timeHeader: 'SUSP_TIME',
+        filterRetrived: true,
+        extraTrailingCols: ['Remarks ', 'concept sign'],
+        sumCols: ['QUANTITY', 'GROSS'],
+        totalLabelCol: 'ITEM_DESC',
+        totalLabelText: 'TOTAL',
+        signatures: [
+          { col: 0, text: 'Auditor sign' },
+          { col: 3, text: 'inv sign' },
+          { col: 6, text: 'c c sign' },
+          { col: 9, text: 'sm sign' }
+        ]
+      },
+      STORE_CREDIT: {
+        id: 'STORE_CREDIT',
+        title: 'Store Credit File',
+        subtitle: 'STORE_CREDIT_ISSUED.CSV',
+        dotColor: '#007AFF',
+        sheetName: 'STORE_CREDIT_ISSUED',
+        removeCols: ['A', 'B', 'D', 'E', 'G', 'O', 'R', 'S', 'T', 'V', 'W', 'X', 'Z', 'AA', 'AB', 'AE', 'AH', 'AI', 'AJ'],
+        requiredHeaders: ['STCR_NO', 'TRAN_TIME'],
+        timeHeader: 'TRAN_TIME',
+        filterRetrived: false,
+        extraTrailingCols: ['Phy/Rebill', 'Concept Sign'],
+        sumCols: ['QUANTITY', 'GROSS'],
+        totalLabelCol: 'BRAND',
+        totalLabelText: 'TOTAL',
+        signatures: [
+          { col: 0, text: 'Inventory Sign ' },
+          { col: 4, text: 'Auditors Sign ' },
+          { col: 9, text: 'CSD Sign ' },
+          { col: 13, text: 'SM sign' },
+          { col: 16, text: 'BM Sign' }
+        ]
+      },
+      RTS: {
+        id: 'RTS',
+        title: 'RTS File',
+        subtitle: 'RTS_ITEM_DETAIL.CSV → RTS Report',
+        dotColor: '#30B0C7',
+        sheetName: 'RTS Report',
+        removeCols: ['A', 'B', 'E', 'F', 'I', 'O', 'P', 'Q', 'R', 'T'],
+        requiredHeaders: ['RET_RSN_CODE', 'RET_REASON'],
+        timeHeader: null,
+        filterRetrived: false,
+        extraTrailingCols: ['Conc Sign'],
+        sumCols: ['QTY', 'GROSS'],
+        totalLabelCol: 'ITEM_DESC',
+        totalLabelText: 'TOTAL',
+        signatures: [
+          { col: 1, text: 'Inventory Sign' },
+          { col: 5, text: 'CC Sign' },
+          { col: 9, text: 'SM SIGN' }
+        ]
+      },
+      CASH_REFUND: {
+        id: 'CASH_REFUND',
+        title: 'Cash Refund File',
+        subtitle: 'CASH_REFUND_INVOICE_WISE.CSV → Full Day',
+        dotColor: '#34C759',
+        sheetName: 'Cash Refund Report',
+        removeCols: ['A', 'B', 'D', 'E', 'G', 'O', 'R', 'S', 'T', 'V', 'W', 'Y', 'Z', 'AA', 'AF', 'AG', 'AH'],
+        requiredHeaders: ['RTS_CCIB', 'TRAN_TIME'],
+        timeHeader: 'TRAN_TIME',
+        filterRetrived: false,
+        extraTrailingCols: ['Phy', 'Con Sign'],
+        sumCols: ['QUANTITY', 'GROSS'],
+        totalLabelCol: 'BRAND',
+        totalLabelText: 'TOTAL',
+        signatures: [
+          { col: 1, text: 'Auditor Sign' },
+          { col: 3, text: 'Inv.Exc.Sign' },
+          { col: 7, text: 'C. Cashier Sign' },
+          { col: 10, text: 'SM SIGN' },
+          { col: 14, text: 'BM Sign' }
+        ]
+      }
+    };
+
+    const state = {};
+    const mainContainer = document.getElementById('mainContainer');
+    const globalReadyCounter = document.getElementById('globalReadyCounter');
+    const downloadAllGlobalBtn = document.getElementById('downloadAllGlobalBtn');
+    const globalDownloadCount = document.getElementById('globalDownloadCount');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+
+    function getStateKey(shiftId, reportId) {
+      return `${shiftId}_${reportId}`;
+    }
+
+    function colLetterToIndex(letter) {
+      let col = 0;
+      const clean = letter.trim().toUpperCase();
+      for (let i = 0; i < clean.length; i++) {
+        col = col * 26 + (clean.charCodeAt(i) - 64);
+      }
+      return col - 1;
+    }
+
+    // =========================================================================
+    // 3. PERFECT TIME & DATE PARSER
+    // =========================================================================
+    function parseTimeToSeconds(val) {
+      if (val === null || val === undefined || val === '') return null;
+
+      if (val instanceof Date && !isNaN(val)) {
+        return val.getHours() * 3600 + val.getMinutes() * 60 + val.getSeconds();
+      }
+
+      if (typeof val === 'number') {
+        const fraction = val % 1;
+        let totalSecs = Math.round(fraction * 86400);
+        if (totalSecs >= 86400) totalSecs = 0;
+        return totalSecs;
+      }
+
+      const str = String(val).trim();
+      const match = str.match(/(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?\s*(AM|PM)?/i);
+      if (match) {
+        let hrs = parseInt(match[1], 10);
+        const mins = parseInt(match[2], 10);
+        const secs = match[3] ? parseInt(match[3], 10) : 0;
+        const ampm = match[4] ? match[4].toUpperCase() : null;
+        if (ampm === 'PM' && hrs < 12) hrs += 12;
+        if (ampm === 'AM' && hrs === 12) hrs = 0;
+        if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
+          return hrs * 3600 + mins * 60 + secs;
+        }
+      }
+      return null;
+    }
+
+    function formatTimeValue(val) {
+      if (val === null || val === undefined || val === '') return '';
+      const secs = parseTimeToSeconds(val);
+      if (secs !== null) {
+        const hrs = String(Math.floor(secs / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+        return `${hrs}:${mins}`;
+      }
+      return String(val).trim();
+    }
+
+    function formatDateValue(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'number' && val > 20000) {
+        const parsed = XLSX.SSF.parse_date_code(val);
+        if (parsed) {
+          return `${String(parsed.d).padStart(2, '0')}-${String(parsed.m).padStart(2, '0')}-${parsed.y}`;
+        }
+      }
+      if (val instanceof Date && !isNaN(val)) {
+        return `${String(val.getDate()).padStart(2, '0')}-${String(val.getMonth() + 1).padStart(2, '0')}-${val.getFullYear()}`;
+      }
+      const str = String(val).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+      }
+      return str;
+    }
+
+    // =========================================================================
+    // 4. EXACT HEADER ROW DETECTOR
+    // =========================================================================
+    function findHeaderRowIndex(rawRows) {
+      const headerKeywords = ['CM_NUMBER', 'INV_DATE', 'ITEM_CODE', 'STORE_CODE', 'STORE_ID', 'STORE_CPDE'];
+      for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
+        const rowUpper = rawRows[i].map(c => String(c || '').trim().toUpperCase());
+        const matchCount = headerKeywords.filter(kw => rowUpper.includes(kw)).length;
+        if (matchCount >= 2) {
+          return i;
+        }
+      }
+      return 0;
+    }
+
+    // =========================================================================
+    // 5. BUILD EXACT "COPY OF AKASH" STYLED & PRINT-READY WORKSHEET
+    //    Supports optional trailing columns after CONC. SIGN. for Cancel '#' Tab
+    // =========================================================================
+    function buildAkashFormattedSheet(shift, config, finalHeaders, formattedRows, options = {}) {
+      const {
+        customReportTitle = config.sheetName,
+        extraTagHeaders = [],   // e.g. ['', '+01488+CM_NUM'] -> 1 blank col after CONC. SIGN., then '+01488+CM_NUM'
+        extraTagValues = []     // array of arrays matching formattedRows
+      } = options;
+
+      const baseColsCount = finalHeaders.length;
+      const allHeaders = [...finalHeaders, ...extraTagHeaders];
+      const totalCols = allHeaders.length;
+      const lastColLetter = XLSX.utils.encode_col(totalCols - 1);
+      const lastMainColLetter = XLSX.utils.encode_col(baseColsCount - 1);
+
+      let reportDateStr = '';
+      if (formattedRows.length > 0 && formattedRows[0][0]) {
+        reportDateStr = String(formattedRows[0][0]);
+      } else {
+        const now = new Date();
+        reportDateStr = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`;
+      }
+
+      const thinBorder = {
+        top: { style: 'thin', color: { rgb: '000000' } },
+        bottom: { style: 'thin', color: { rgb: '000000' } },
+        left: { style: 'thin', color: { rgb: '000000' } },
+        right: { style: 'thin', color: { rgb: '000000' } }
+      };
+
+      const styleTitleCell = {
+        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '000000' } },
+        border: thinBorder,
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+      };
+
+      const styleHeaderCell = {
+        font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '000000' } },
+        fill: { fgColor: { rgb: 'EDEDED' } },
+        border: thinBorder,
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+      };
+
+      const styleTagHeaderCell = {
+        font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '003E8A' } },
+        fill: { fgColor: { rgb: 'E5F1FF' } },
+        border: thinBorder,
+        alignment: { horizontal: 'center', vertical: 'center', wrapText: true }
+      };
+
+      const styleDataCell = {
+        font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '000000' } },
+        border: thinBorder,
+        alignment: { vertical: 'center' }
+      };
+
+      const styleTagDataCell = {
+        font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '000000' } },
+        border: thinBorder,
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+
+      const styleTotalCell = {
+        font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '000000' } },
+        fill: { fgColor: { rgb: 'F5F5F5' } },
+        border: thinBorder,
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+
+      const styleSignCell = {
+        font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '000000' } },
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+
+      const ws = {};
+      const merges = [];
+      const rowHeights = [];
+      let currentRow = 0;
+
+      // Top Header Block matching Copy of Akash
+      if (config.id === 'RTS') {
+        const dotDate = reportDateStr.replace(/-/g, '.');
+        for (let c = 0; c < baseColsCount; c++) {
+          const addr = XLSX.utils.encode_cell({ r: currentRow, c });
+          ws[addr] = {
+            v: c === 0 ? `RTS detail as on dt - ${dotDate}` : '',
+            t: 's',
+            s: {
+              font: { name: 'Calibri', sz: 14, bold: true },
+              border: thinBorder,
+              alignment: { horizontal: 'center', vertical: 'center' }
+            }
+          };
+        }
+        merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: baseColsCount - 1 } });
+        rowHeights[0] = { hpt: 28 };
+        currentRow = 1;
+      } else {
+        const bannerRows = [
+          ['Location Name', 'MOI NOIDA LS'],
+          ['Date', reportDateStr],
+          ['Time', shift.reportTimeText],
+          ['Report Name', customReportTitle]
+        ];
+
+        bannerRows.forEach((pair, rIdx) => {
+          for (let c = 0; c < baseColsCount; c++) {
+            const addr = XLSX.utils.encode_cell({ r: rIdx, c });
+            let val = '';
+            if (c === 0) val = pair[0];
+            else if (c === 1) val = pair[1];
+            ws[addr] = { v: val, t: 's', s: styleTitleCell };
+          }
+          rowHeights[rIdx] = { hpt: 23 };
+        });
+
+        if (baseColsCount > 2) {
+          merges.push({ s: { r: 0, c: 2 }, e: { r: 3, c: baseColsCount - 1 } });
+        }
+        currentRow = 4;
+      }
+
+      // Table Column Header Row
+      const tableHeaderRowIdx = currentRow;
+      allHeaders.forEach((h, c) => {
+        const addr = XLSX.utils.encode_cell({ r: tableHeaderRowIdx, c });
+        if (c < baseColsCount) {
+          ws[addr] = { v: h, t: 's', s: styleHeaderCell };
+        } else if (h !== '') {
+          // Highlighted header for '+01488+CM_NUM' after 1 skipped column
+          ws[addr] = { v: h, t: 's', s: styleTagHeaderCell };
+        } else {
+          // Skipped spacer column (no border)
+          ws[addr] = { v: '', t: 's' };
+        }
+      });
+      rowHeights[tableHeaderRowIdx] = { hpt: 25 };
+      currentRow++;
+
+      // Data Rows
+      const firstDataRowIdx = currentRow;
+      formattedRows.forEach((rowArr, rIdx) => {
+        // Main report cells
+        rowArr.forEach((val, c) => {
+          const addr = XLSX.utils.encode_cell({ r: currentRow, c });
+          const isNum = typeof val === 'number' && !isNaN(val);
+          ws[addr] = {
+            v: val === null || val === undefined ? '' : val,
+            t: isNum ? 'n' : 's',
+            s: styleDataCell
+          };
+        });
+
+        // Extra trailing tag cells (1 blank col after CONC. SIGN., then '+01488+CM_NUM')
+        if (extraTagHeaders.length > 0 && extraTagValues[rIdx]) {
+          extraTagValues[rIdx].forEach((tagVal, tIdx) => {
+            const c = baseColsCount + tIdx;
+            const addr = XLSX.utils.encode_cell({ r: currentRow, c });
+            if (extraTagHeaders[tIdx] !== '') {
+              ws[addr] = {
+                v: tagVal === null || tagVal === undefined ? '' : String(tagVal),
+                t: 's',
+                s: styleTagDataCell
+              };
+            } else {
+              ws[addr] = { v: '', t: 's' };
+            }
+          });
+        }
+
+        rowHeights[currentRow] = { hpt: 21 };
+        currentRow++;
+      });
+      const lastDataRowIdx = currentRow - 1;
+
+      // Total Row
+      if (config.sumCols && config.sumCols.length > 0) {
+        const totalRowIdx = currentRow;
+        const labelColIdx = finalHeaders.findIndex(h => h.trim().toUpperCase() === (config.totalLabelCol || '').toUpperCase());
+
+        for (let c = 0; c < baseColsCount; c++) {
+          const addr = XLSX.utils.encode_cell({ r: totalRowIdx, c });
+          const colHeaderUpper = finalHeaders[c].trim().toUpperCase();
+
+          if (c === labelColIdx) {
+            ws[addr] = { v: config.totalLabelText || 'TOTAL', t: 's', s: styleTotalCell };
+          } else if (config.sumCols.includes(colHeaderUpper)) {
+            if (formattedRows.length > 0) {
+              const colLet = XLSX.utils.encode_col(c);
+              const startExcelRow = firstDataRowIdx + 1;
+              const endExcelRow = lastDataRowIdx + 1;
+              const numericSum = formattedRows.reduce((acc, r) => acc + (typeof r[c] === 'number' ? r[c] : 0), 0);
+              ws[addr] = {
+                v: Math.round(numericSum * 100) / 100,
+                f: `SUM(${colLet}${startExcelRow}:${colLet}${endExcelRow})`,
+                t: 'n',
+                s: styleTotalCell
+              };
+            } else {
+              ws[addr] = { v: 0, t: 'n', s: styleTotalCell };
+            }
+          } else {
+            ws[addr] = { v: '', t: 's', s: styleTotalCell };
+          }
+        }
+        rowHeights[totalRowIdx] = { hpt: 23 };
+        currentRow++;
+      }
+
+      // Signature Footer Row
+      currentRow += 3;
+      const signRowIdx = currentRow;
+      if (config.signatures && config.signatures.length > 0) {
+        config.signatures.forEach(sig => {
+          if (sig.col < baseColsCount) {
+            const addr = XLSX.utils.encode_cell({ r: signRowIdx, c: sig.col });
+            ws[addr] = { v: sig.text, t: 's', s: styleSignCell };
+          }
+        });
+        rowHeights[signRowIdx] = { hpt: 22 };
+      }
+
+      ws['!ref'] = `A1:${lastColLetter}${signRowIdx + 1}`;
+      ws['!merges'] = merges;
+      ws['!rows'] = rowHeights;
+
+      if (formattedRows.length > 0) {
+        ws['!autofilter'] = {
+          ref: `A${tableHeaderRowIdx + 1}:${lastMainColLetter}${lastDataRowIdx + 1}`
+        };
+      }
+
+      // Auto column widths
+      ws['!cols'] = allHeaders.map((h, cIdx) => {
+        if (cIdx >= baseColsCount && h === '') {
+          return { wch: 4 }; // Narrow blank gap column after CONC. SIGN.
+        }
+        if (cIdx >= baseColsCount && h !== '') {
+          return { wch: 22 }; // Clean width for +01488+CM_NUM column
+        }
+        let maxLen = Math.max(h.length + 3, 11);
+        if (cIdx === 0) maxLen = Math.max(maxLen, 14);
+        if (cIdx === 1) maxLen = Math.max(maxLen, 15);
+        for (let r = 0; r < formattedRows.length; r++) {
+          const cellLen = String(formattedRows[r][cIdx] || '').length;
+          if (cellLen + 2 > maxLen) maxLen = Math.min(cellLen + 2, 28);
+        }
+        return { wch: maxLen };
+      });
+
+      // Landscape Print-Ready Setup
+      ws['!pageSetup'] = {
+        orientation: 'landscape',
+        paperSize: 9,
+        fitToWidth: 1,
+        fitToHeight: 0
+      };
+      ws['!margins'] = {
+        left: 0.3,
+        right: 0.3,
+        top: 0.4,
+        bottom: 0.4,
+        header: 0.2,
+        footer: 0.2
+      };
+
+      return ws;
+    }
+
+    // =========================================================================
+    // 6. PROCESS UPLOADED FILE
+    // =========================================================================
+    async function processSlotFile(shift, config, file) {
+      const key = getStateKey(shift.id, config.id);
+      try {
+        if (typeof XLSX === 'undefined') {
+          throw new Error('Excel engine load nahi hua hai. Kripya xlsx.bundle.js / xlsx.full.min.js ko isi folder mein rakhein.');
+        }
+        if (!file) return;
+
+        if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+          throw new Error('Sirf Excel (.xlsx, .xls) ya .csv file hi upload karein.');
+        }
+
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: false, raw: true });
+        const sheetName = workbook.SheetNames[0];
+        const ws = workbook.Sheets[sheetName];
+
+        if (!ws || !ws['!ref']) {
+          throw new Error('Yeh file bilkul khali (empty) hai.');
+        }
+
+        const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: false });
+        if (rawRows.length === 0) {
+          throw new Error('File mein koi data nahi mila.');
+        }
+
+        const headerRowIdx = findHeaderRowIndex(rawRows);
+        const originalHeaders = rawRows[headerRowIdx].map(h => String(h || '').trim());
+        const upperHeaders = originalHeaders.map(h => h.toUpperCase());
+
+        const hasRequiredHeader = config.requiredHeaders.some(req => upperHeaders.includes(req));
+        if (!hasRequiredHeader) {
+          let hint = '';
+          if (upperHeaders.includes('RTS_CCIB')) hint = ' (Yeh Cash Refund file hai)';
+          else if (upperHeaders.includes('RET_RSN_CODE')) hint = ' (Yeh RTS file hai)';
+          else if (upperHeaders.includes('CAN_TIME1') || upperHeaders.includes('CAN_TIME')) hint = ' (Yeh Cancel file hai)';
+          else if (upperHeaders.includes('STCR_NO')) hint = ' (Yeh Store Credit file hai)';
+          else if (upperHeaders.includes('SUSP_TIME')) hint = ' (Yeh Suspend file hai)';
+          else if (upperHeaders.includes('DELET_TIME')) hint = ' (Yeh Delete Item file hai)';
+
+          throw new Error(`Galat box mein file daali hai! Yahan "${config.title}" hi upload karein${hint}.`);
+        }
+
+        const removeSet = new Set(config.removeCols.map(colLetterToIndex));
+        const keptColIndices = [];
+        const keptHeaders = [];
+
+        originalHeaders.forEach((header, idx) => {
+          if (!removeSet.has(idx) && header !== '') {
+            keptColIndices.push(idx);
+            const renamed = (config.renameHeaders && config.renameHeaders[header.toUpperCase()])
+              ? config.renameHeaders[header.toUpperCase()]
+              : header;
+            keptHeaders.push(renamed);
+          }
+        });
+
+        const timeColIdx = config.timeHeader
+          ? keptHeaders.findIndex(h => h.toUpperCase() === config.timeHeader.toUpperCase() || h.toUpperCase() === 'CAN_TIME')
+          : -1;
+        const statusColIdx = keptHeaders.findIndex(h => h.toUpperCase() === 'INVOICE_STATUS');
+        const itemCodeColIdx = keptHeaders.findIndex(h => h.toUpperCase() === 'ITEM_CODE');
+        const cmNumColIdx = keptHeaders.findIndex(h => h.toUpperCase() === 'CM_NUMBER');
+
+        let filteredRows = [];
+        let removedRetrievedCount = 0;
+
+        for (let r = headerRowIdx + 1; r < rawRows.length; r++) {
+          const row = rawRows[r];
+          if (!row || row.every(cell => cell === '' || cell === null || cell === undefined)) continue;
+
+          const firstCellUpper = String(row[0] || '').trim().toUpperCase();
+          if (firstCellUpper === 'INV_DATE' || firstCellUpper === 'TOTAL') continue;
+
+          const projectedRow = keptColIndices.map(origIdx => (row[origIdx] !== undefined ? row[origIdx] : ''));
+
+          // Remove "Retrived" / "Retrieved" rows in Suspend file
+          if (config.filterRetrived && statusColIdx !== -1) {
+            const statusVal = String(projectedRow[statusColIdx] || '').trim().toLowerCase();
+            if (statusVal === 'retrived' || statusVal === 'retrieved') {
+              removedRetrievedCount++;
+              continue;
+            }
+          }
+
+          // Filter by Shift Time Window (Skipped for Full-Day RTS & Cash Refund)
+          if (shift.minSeconds !== null && shift.maxSeconds !== null && timeColIdx !== -1) {
+            const secs = parseTimeToSeconds(projectedRow[timeColIdx]);
+            if (secs === null || secs < shift.minSeconds || secs > shift.maxSeconds) {
+              continue;
+            }
+          }
+
+          filteredRows.push(projectedRow);
+        }
+
+        // Sort Ascending by Time Column (Morning to Last)
+        if (timeColIdx !== -1) {
+          filteredRows.sort((a, b) => {
+            const tA = parseTimeToSeconds(a[timeColIdx]) ?? Number.MAX_SAFE_INTEGER;
+            const tB = parseTimeToSeconds(b[timeColIdx]) ?? Number.MAX_SAFE_INTEGER;
+            return tA - tB;
+          });
+        }
+
+        const extraCols = config.extraTrailingCols || [];
+        const finalHeaders = [...keptHeaders, ...extraCols];
+
+        const formatSingleRow = (row) => {
+          const cleanCells = row.map((val, colIdx) => {
+            const hUpper = keptHeaders[colIdx].toUpperCase();
+            if (colIdx === timeColIdx) return formatTimeValue(val);
+            if (hUpper.includes('DATE')) return formatDateValue(val);
+            if (typeof val === 'string' && val.trim() !== '' && !val.startsWith('#') && !/^0\d+/.test(val.trim())) {
+              const num = Number(val.trim());
+              if (!isNaN(num)) return num;
+            }
+            return val;
+          });
+          extraCols.forEach(() => cleanCells.push(''));
+          return cleanCells;
+        };
+
+        const formattedRows = filteredRows.map(formatSingleRow);
+
+        const newWb = XLSX.utils.book_new();
+        const mainWs = buildAkashFormattedSheet(shift, config, finalHeaders, formattedRows);
+        XLSX.utils.book_append_sheet(newWb, mainWs, config.sheetName.slice(0, 31));
+
+        // =====================================================================
+        // SPECIAL CANCEL UPDATE: 2nd Sheet with ONLY '#' Rows + '+01488+CM_NUM'
+        // =====================================================================
+        let hashRowsCount = 0;
+        if (config.hasHashDuplicateSheet && itemCodeColIdx !== -1) {
+          const hashOnlyRaw = filteredRows.filter(r => String(r[itemCodeColIdx] || '').trim() === '#');
+          hashRowsCount = hashOnlyRaw.length;
+          const hashFormattedRows = hashOnlyRaw.map(formatSingleRow);
+
+          // Build '+01488+CM_NUM' values (1 blank col after CONC. SIGN., then '+01488+CM_NUM')
+          const tagValues = hashOnlyRaw.map(r => {
+            const cmVal = cmNumColIdx !== -1 ? String(r[cmNumColIdx] || '').trim() : '';
+            return ['', `+01488+${cmVal}`];
+          });
+
+          const hashWs = buildAkashFormattedSheet(shift, config, finalHeaders, hashFormattedRows, {
+            customReportTitle: 'CANCLLED TRANSACTION (# TAG ONLY)',
+            extraTagHeaders: ['', '+01488+CM_NUM'],
+            extraTagValues: tagValues
+          });
+
+          XLSX.utils.book_append_sheet(newWb, hashWs, 'Hash_Tag_Only');
+        }
+
+        const baseName = file.name.replace(/\.(xlsx|xls|csv)$/i, '');
+        const cleanFileName = `${baseName}_${shift.fileTag}.xlsx`;
+
+        state[key] = {
+          status: 'ready',
+          shiftId: shift.id,
+          reportId: config.id,
+          originalName: file.name,
+          cleanFileName,
+          workbook: newWb,
+          removedColsCount: config.removeCols.length,
+          finalRowCount: formattedRows.length,
+          hashRowsCount,
+          hasHashTab: Boolean(config.hasHashDuplicateSheet),
+          removedRetrievedCount,
+          timeHeader: config.timeHeader
+        };
+      } catch (err) {
+        state[key] = {
+          status: 'error',
+          shiftId: shift.id,
+          reportId: config.id,
+          errorMessage: err.message || 'File process karne mein error aaya.'
+        };
+      }
+
+      renderSlotCard(shift, config);
+      updateCounters();
+    }
+
+    function updateCounters() {
+      const allValues = Object.values(state).filter(Boolean);
+      const allReady = allValues.filter(item => item.status === 'ready');
+
+      globalReadyCounter.textContent = `${allReady.length} Ready`;
+      if (allReady.length > 0) {
+        globalReadyCounter.classList.add('has-ready');
+        downloadAllGlobalBtn.classList.remove('hidden');
+        globalDownloadCount.textContent = allReady.length;
+      } else {
+        globalReadyCounter.classList.remove('has-ready');
+        downloadAllGlobalBtn.classList.add('hidden');
+      }
+
+      if (allValues.length > 0) {
+        resetAllBtn.classList.remove('hidden');
+      } else {
+        resetAllBtn.classList.add('hidden');
+      }
+
+      SHIFTS.forEach(shift => {
+        const shiftReady = shift.reports
+          .map(repId => state[getStateKey(shift.id, repId)])
+          .filter(item => item && item.status === 'ready');
+
+        const shiftBtn = document.getElementById(`shift-dl-${shift.id}`);
+        const shiftCountSpan = document.getElementById(`shift-count-${shift.id}`);
+        if (shiftBtn && shiftCountSpan) {
+          if (shiftReady.length > 0) {
+            shiftBtn.classList.remove('hidden');
+            shiftCountSpan.textContent = shiftReady.length;
+          } else {
+            shiftBtn.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    function triggerDownload(workbook, fileName) {
+      XLSX.writeFile(workbook, fileName);
+    }
+
+    function renderSlotCard(shift, config) {
+      const key = getStateKey(shift.id, config.id);
+      const grid = document.getElementById(`grid-${shift.id}`);
+      let card = document.getElementById(`card-${key}`);
+
+      if (!card) {
+        card = document.createElement('div');
+        card.id = `card-${key}`;
+        grid.appendChild(card);
+      }
+
+      const slotData = state[key];
+
+      if (slotData && slotData.status === 'ready') {
+        card.className = 'ios-card ready';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="card-title-row">
+                  <span class="slot-dot" style="background: #34C759;"></span>
+                  <h3 class="card-title">${config.title}</h3>
+                </div>
+                <p class="card-subtitle">${shift.timeLabel}</p>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="ios-badge badge-ready">✓ Ready</span>
+                <button type="button" class="btn-link replace-btn">Change</button>
+              </div>
+            </div>
+
+            <div class="file-info-box">
+              <div class="file-orig">File: ${slotData.originalName}</div>
+              <div class="file-clean">→ ${slotData.cleanFileName}</div>
+            </div>
+
+            <div class="chips-row">
+              <span class="chip chip-blue">${slotData.finalRowCount} Rows Kept</span>
+              <span class="chip chip-amber">${slotData.removedColsCount} Cols Cut</span>
+              ${slotData.hasHashTab ? `<span class="chip chip-purple"># Tab: ${slotData.hashRowsCount} Rows</span>` : ''}
+              ${slotData.timeHeader ? `<span class="chip">${slotData.timeHeader} ↑</span>` : `<span class="chip">Print Ready</span>`}
+              ${slotData.removedRetrievedCount > 0 ? `<span class="chip chip-red">${slotData.removedRetrievedCount} Retrived Cut</span>` : ''}
+            </div>
+          </div>
+
+          <button type="button" class="btn-block-green download-btn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download Print-Ready Excel
+          </button>
+          <input type="file" accept=".xlsx, .xls, .csv" class="hidden file-input" />
+        `;
+
+        const fileInput = card.querySelector('.file-input');
+        card.querySelector('.download-btn').addEventListener('click', () => {
+          triggerDownload(slotData.workbook, slotData.cleanFileName);
+        });
+        card.querySelector('.replace-btn').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) processSlotFile(shift, config, e.target.files[0]);
+          fileInput.value = '';
+        });
+        return;
+      }
+
+      if (slotData && slotData.status === 'error') {
+        card.className = 'ios-card error';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-title-row">
+                <span class="slot-dot" style="background: #FF3B30;"></span>
+                <h3 class="card-title">${config.title}</h3>
+              </div>
+              <span class="ios-badge badge-error">Error</span>
+            </div>
+            <div class="error-box">${slotData.errorMessage}</div>
+          </div>
+          <button type="button" class="btn-block-red retry-btn">Sahi File Upload Karein</button>
+          <input type="file" accept=".xlsx, .xls, .csv" class="hidden file-input" />
+        `;
+
+        const fileInput = card.querySelector('.file-input');
+        card.querySelector('.retry-btn').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) processSlotFile(shift, config, e.target.files[0]);
+          fileInput.value = '';
+        });
+        return;
+      }
+
+      card.className = 'ios-card waiting';
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <div>
+              <div class="card-title-row">
+                <span class="slot-dot" style="background: ${config.dotColor};"></span>
+                <h3 class="card-title">${config.title}</h3>
+              </div>
+              <p class="card-subtitle">${config.subtitle}</p>
+            </div>
+            <span class="ios-badge badge-waiting">Waiting</span>
+          </div>
+
+          <div class="drop-inner">
+            <div class="upload-circle">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <div class="drop-main-text">Upload or Drop File</div>
+            <div class="drop-hint-text">.CSV, .XLSX, .XLS</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-block-blue">Select ${config.title}</button>
+        <input type="file" accept=".xlsx, .xls, .csv" class="hidden file-input" />
+      `;
+
+      const fileInput = card.querySelector('.file-input');
+      card.addEventListener('click', (e) => {
+        if (e.target !== fileInput) fileInput.click();
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        card.classList.add('drop-active');
+      });
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drop-active');
+      });
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('drop-active');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          processSlotFile(shift, config, e.dataTransfer.files[0]);
+        }
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          processSlotFile(shift, config, e.target.files[0]);
+        }
+        fileInput.value = '';
+      });
+    }
+
+    function buildUI() {
+      document.querySelectorAll('.shift-section').forEach(el => el.remove());
+
+      SHIFTS.forEach(shift => {
+        const section = document.createElement('section');
+        section.id = `section-${shift.id}`;
+        section.className = `shift-section ${shift.cssClass}`;
+
+        const gridClass = shift.reports.length <= 2 ? 'cards-grid two-cols' : 'cards-grid';
+
+        section.innerHTML = `
+          <div class="shift-header">
+            <div class="shift-title-wrap">
+              <div class="shift-icon-box">${shift.icon}</div>
+              <div>
+                <div class="shift-name">
+                  ${shift.title}
+                  <span class="time-window-badge">${shift.timeLabel}</span>
+                </div>
+                <div class="shift-desc">${shift.description}</div>
+              </div>
+            </div>
+
+            <div class="shift-controls">
+              <button type="button" id="shift-dl-${shift.id}" class="ios-btn btn-green hidden">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download ${shift.title} (<span id="shift-count-${shift.id}">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="${gridClass}" id="grid-${shift.id}"></div>
+        `;
+
+        mainContainer.appendChild(section);
+
+        section.querySelector(`#shift-dl-${shift.id}`).addEventListener('click', () => {
+          const readyShiftItems = shift.reports
+            .map(repId => state[getStateKey(shift.id, repId)])
+            .filter(item => item && item.status === 'ready');
+
+          readyShiftItems.forEach((item, idx) => {
+            setTimeout(() => {
+              triggerDownload(item.workbook, item.cleanFileName);
+            }, idx * 350);
+          });
+        });
+
+        shift.reports.forEach(repId => {
+          const cfg = REPORT_MAP[repId];
+          state[getStateKey(shift.id, cfg.id)] = null;
+          renderSlotCard(shift, cfg);
+        });
+      });
+
+      updateCounters();
+    }
+
+    downloadAllGlobalBtn.addEventListener('click', () => {
+      const allReady = [];
+      SHIFTS.forEach(shift => {
+        shift.reports.forEach(repId => {
+          const item = state[getStateKey(shift.id, repId)];
+          if (item && item.status === 'ready') allReady.push(item);
+        });
+      });
+
+      allReady.forEach((item, idx) => {
+        setTimeout(() => {
+          triggerDownload(item.workbook, item.cleanFileName);
+        }, idx * 350);
+      });
+    });
+
+    resetAllBtn.addEventListener('click', buildUI);
+
+    buildUI();
+  </script>
+</body>
 </html>
+     
